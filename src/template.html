@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="⟦zh-CN¦en⟧">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>⟦对数乘法器误差模拟器¦Logarithmic Multiplier Error Simulator⟧</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);--a:#257de0;--b:#f47230;--soft:#f2f2f2;--good:#006c10}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);--a:#338ced;--b:#e76624;--soft:#242424;--good:#53c556}}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);--a:#338ced;--b:#e76624;--soft:#242424;--good:#53c556}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:22px;margin:0;line-height:1.3}
+h2{font-size:15px;margin:0}
+.sub{color:var(--ink2);margin:4px 0 0}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:16px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
+.note{color:var(--ink2);font-size:12.5px;margin:6px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2>*{min-width:0}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px 24px;position:sticky;top:0;z-index:5}
+@media(max-width:980px){.controls{grid-template-columns:1fr 1fr;position:static}.global{grid-column:1/-1}}
+@media(max-width:620px){header{flex-direction:column}.controls{grid-template-columns:1fr}}
+.method{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;align-content:flex-start}
+.key{width:12px;height:12px;border-radius:3px;flex:none}
+label{display:inline-flex;align-items:center;gap:6px;color:var(--ink2);font-size:13px}
+select,input,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:6px;padding:4px 8px}
+label{max-width:100%}
+select{min-width:0;max-width:100%}
+input[type=range]{padding:0;width:110px;accent-color:var(--ink2)}
+input[type=number]{width:86px}
+button{cursor:pointer;font-size:12.5px}
+button:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.global{display:flex;flex-wrap:wrap;gap:8px 14px;align-content:flex-start}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums;white-space:nowrap}
+th{color:var(--ink2);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td.better{font-weight:650}
+.scroll{overflow-x:auto}
+.chart svg{display:block;width:100%;height:auto}
+canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 16px rgba(0,0,0,.14);display:none;max-width:280px}
+#tip b{font-weight:650;font-variant-numeric:tabular-nums}
+#tip .r{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#tip .r i{width:12px;height:2px;flex:none}
+#tip .r span{color:var(--ink2);margin-right:auto}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+.step{display:grid;grid-template-columns:88px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--grid)}
+.step>span:first-child{color:var(--ink2)}
+.step>div{min-width:0;overflow-wrap:anywhere}
+.bits{font-family:ui-monospace,Consolas,monospace;font-size:14px;letter-spacing:.06em;white-space:pre-wrap}
+.bits u{text-decoration:none;color:var(--ink2);opacity:.6}
+.bits mark{background:var(--soft);color:inherit;border-radius:3px;font-weight:700;box-shadow:inset 0 -2px 0 var(--ink2)}
+details summary{cursor:pointer;color:var(--ink2);font-size:13px}
+details[open] summary{margin-bottom:8px}
+#panel summary{color:var(--ink);font-size:15px;font-weight:650}
+.ok{color:var(--good)}
+.busy .chart,.busy canvas,.busy #stats{opacity:.5}
+a{color:inherit;text-underline-offset:3px}
+.top{display:flex;gap:14px;align-items:center;flex:none}
+ol,.terms{padding-left:20px;margin:6px 0 0;font-size:13px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>⟦对数乘法器误差模拟器¦Logarithmic Multiplier Error Simulator⟧</h1>
+    <p class="sub">⟦对比已发表的近似对数乘法器：误差分布、热力图和逐步计算过程，全部在浏览器里按位精确模拟。¦Compare published approximate logarithmic multipliers: error distributions, heatmaps and step-by-step calculations, simulated bit by bit in your browser.⟧</p>
+    <p class="note">⟦仅供学习和研究参考，非原作者官方实现，<a href="#disclaimer">查看免责声明</a>。¦For study and research only. Not an official implementation by the original authors. <a href="#disclaimer">Read the disclaimer</a>.⟧</p>
+  </div>
+  <div class="top"><a href="⟦en.html¦index.html⟧" hreflang="⟦en¦zh-CN⟧" lang="⟦en¦zh-CN⟧">⟦English¦中文⟧</a><button id="theme" type="button">⟦深色 / 浅色¦Dark / light⟧</button></div>
+</header>
+
+<section class="card controls" ⟦aria-label="参数"¦aria-label="Parameters"⟧>
+  <div class="method" id="ctlA"></div>
+  <div class="method" id="ctlB"></div>
+  <div class="global">
+    <label>⟦位宽¦Bit width⟧ <select id="N"><option>8</option><option>10</option><option>12</option><option>16</option></select></label>
+    <label>⟦统计口径¦Convention⟧ <select id="conv">
+      <option value="liu">⟦含 0，NMED 除以 2²ᴺ¦Zeros included, NMED over 2²ᴺ⟧</option>
+      <option value="std">⟦不含 0，NMED 除以 (2ᴺ−1)²¦Zeros excluded, NMED over (2ᴺ−1)²⟧</option>
+    </select></label>
+  </div>
+</section>
+
+<section class="card">
+  <div class="head"><h2>⟦误差指标¦Error metrics⟧</h2><button type="button" data-export="stats">⟦导出¦Export⟧ CSV</button></div>
+  <div class="scroll"><table id="stats"></table></div>
+  <p class="note" id="statsNote"></p>
+</section>
+
+<section class="card">
+  <div class="head"><h2>⟦误差热力图¦Error heatmap⟧</h2>
+    <div class="global">
+      <label>⟦范围¦Range⟧ <select id="view"><option value="all">⟦全部输入¦All inputs⟧</option><option value="top">⟦最高的 2 的幂区间（尾数平面）¦Top power-of-two interval (mantissa plane)⟧</option></select></label>
+      ⟦<label>数值¦<label>Value⟧ <select id="metric"><option value=⟦"rel">相对误差¦"rel">Relative error⟧</option><option value="abs">⟦误差距离（带符号）¦Error distance (signed)⟧</option></select></label>
+      <button type="button" data-export="heatPng">⟦导出¦Export⟧ PNG</button><button type="button" data-export="heatCsv">⟦导出¦Export⟧ CSV</button>
+    </div>
+  </div>
+  <div class="grid2">
+    <canvas id="heatA" tabindex="0" role="img"></canvas>
+    <canvas id="heatB" tabindex="0" role="img"></canvas>
+  </div>
+  <p class="note" id="heatNote"></p>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <div class="head"><h2>⟦相对误差分布¦Relative error distribution⟧</h2><div class="global"><button type="button" data-export="hist">⟦导出¦Export⟧ SVG</button><button type="button" data-export="histCsv">⟦导出¦Export⟧ CSV</button></div></div>
+    <div class="legend" data-legend></div>
+    <div class="chart" id="hist"></div>
+  </section>
+  <section class="card">
+    <div class="head"><h2>⟦近似位数对平均误差的影响¦Mean error against approximated bits⟧</h2><div class="global"><button type="button" data-export="sweep">⟦导出¦Export⟧ SVG</button><button type="button" data-export="sweepCsv">⟦导出¦Export⟧ CSV</button></div></div>
+    <div class="legend" data-legend></div>
+    <div class="chart" id="sweep"></div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="head">⟦<h2>逐步计算¦<h2>Step by step⟧</h2>
+    <div class="global">
+      <label>A <input id="a" type="number" min="0" step="1"></label>
+      <label>B <input id="b" type="number" min="0" step="1"></label>
+      <button type="button" id="random">⟦随机¦Random⟧</button><button type="button" id="worst">⟦方法 A 的最大误差点¦Worst case of method A⟧</button>
+    </div>
+  </div>
+  <p class="note">⟦也可以直接点热力图上的任意一点。带底色的位是最高位的 1，灰色的位是被近似处理的低位。¦You can also click any point on a heatmap. The highlighted bit is the leading one; grey bits are the approximated low bits.⟧</p>
+  <div class="steps" id="steps"></div>
+</section>
+
+<section class="card">
+  <div class="head"><h2>⟦误差从哪里来：log₂(1+x) 的线性近似¦Where the error comes from: linear approximation of log₂(1+x)⟧</h2><button type="button" data-export="curve">⟦导出¦Export⟧ SVG</button></div>
+  <div class="legend" id="curveLegend"></div>
+  <div class="grid2"><div class="chart" id="curve"></div><div class="chart" id="curveErr"></div></div>
+  <p class="note">⟦Mitchell 用直线 x 代替 log₂(1+x)，结果总是偏小。ILM 改用离输入最近的 2 的幂，误差有正有负，相乘时能抵消一部分。其他方法沿用 Mitchell 的近似，在小数相加时做简化或补偿。¦Mitchell replaces log₂(1+x) with the straight line x, so the result is never too large. ILM uses the power of two nearest to the input. Its errors go both ways and partly cancel in the product. The other methods keep Mitchell’s approximation and simplify or correct the addition of the fractions.⟧</p>
+</section>
+
+<section class="card" id="panel">
+  <details id="verify"><summary>⟦与论文数据对照¦Comparison with published data⟧</summary>
+    <p class="note">⟦展开时在你的浏览器里现场计算。左边是本工具的结果，右边是论文公布的数值。¦Computed live in your browser when opened. The left value is from this tool, the right one is the published figure.⟧</p>
+    <div class="scroll" id="verifyOut"></div>
+  </details>
+</section>
+
+<section class="card">
+  <h2>⟦方法与出处¦Methods and sources⟧</h2>
+  <div class="scroll"><table id="methods"></table></div>
+  <ol id="refs"></ol>
+</section>
+
+<section class="card" id="disclaimer">
+  <h2>⟦免责声明¦Disclaimer⟧</h2>
+  <ul class="terms">
+    <li>⟦本工具仅供学习和研究参考。各方法由本项目根据公开发表的论文独立重新实现，不是原作者的官方代码，也未经原作者审核或认可。¦This tool is for study and research only. Each method was independently reimplemented from published papers. It is not the authors’ official code and has not been reviewed or endorsed by them.⟧</li>
+    <li>⟦原文没有写明的细节由本项目自行选定，结果可能与原论文不同。已知差异列在“与论文数据对照”中，尤其是 16 位以下的 REALM 和 MBM。¦Details that the papers leave open were chosen by this project, so results may differ from the originals. Known differences are listed under “Comparison with published data”, in particular for REALM and MBM below 16 bits.⟧</li>
+    <li>⟦结果按现状提供，不保证正确、完整或适用于特定用途，使用后果由使用者自行承担。用于论文、设计或其他正式场合前，请以原论文为准并自行核对。¦Results are provided as is, without any guarantee of correctness, completeness or fitness for a particular purpose, and are used at your own risk. Before using them in a paper, a design or other formal work, check them yourself and treat the original papers as authoritative.⟧</li>
+    <li>⟦各方法的学术贡献和相关权利归原作者所有，引用方法时请引用原论文。¦Credit and any rights in the methods belong to their original authors. When citing a method, cite the original paper.⟧</li>
+    <li>⟦发现错误，欢迎在 <a href="https://github.com/bronya-skadi/log-multiplier-simulator/issues">GitHub</a> 上指出。¦Corrections are welcome on <a href="https://github.com/bronya-skadi/log-multiplier-simulator/issues">GitHub</a>.⟧</li>
+  </ul>
+</section>
+</main>
+<div id="tip" role="status"></div>
+<script>
+/*__CORE__*/
+</script>
+<script>
+/*__UI__*/
+</script>
+</body>
+</html>
