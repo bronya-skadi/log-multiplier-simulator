@@ -41,6 +41,10 @@ node src/verify.cjs   # prints the comparison with the papers
 
 This tool is for study and research only. The methods were independently reimplemented from published papers. This is not the authors' official code and has not been reviewed or endorsed by them. Results are provided as is, without any guarantee, and may differ from the original papers. Check them yourself before using them in a paper or a design, and cite the original papers when citing a method.
 
+## License
+
+The code is released under the [MIT License](LICENSE). The disclaimer above describes the intended purpose and does not restrict the license. The methods and published data belong to their respective authors and papers.
+
 ---
 
 # 对数乘法器误差模拟器
@@ -57,3 +61,7 @@ This tool is for study and research only. The methods were independently reimple
 **免责声明**
 
 本工具仅供学习和研究参考。各方法根据公开发表的论文独立重新实现，不是原作者的官方代码，也未经原作者审核或认可。结果按现状提供，不作任何保证，可能与原论文不同。用于论文或设计前请自行核对，引用方法时请引用原论文。
+
+**开源协议**
+
+代码采用 [MIT 协议](LICENSE)。上面的免责声明只说明用途，不限制协议给予的权利。各方法和已发表的数据归原作者和原论文所有。
